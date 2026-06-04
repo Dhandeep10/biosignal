@@ -1,0 +1,89 @@
+============================================================
+  RESULTS SUMMARY
+============================================================
+  Total / Signal / General  : 20 / 10 / 10
+============================================================
+  LLM BEHAVIOR (what M3 tests):
+  ✅ Tool called, API OK    : 10/10
+  ⚠️  Tool called, API error : 0/10  ← LLM correct, M1 bug
+  ❌ LLM missed tool call   : 0  ← actual LLM failures
+  ✅ Correct skips          : 10/10
+  ❌ False positives        : 0
+============================================================
+  LLM tool-call reliability : 100%
+  LLM skip reliability      : 100%
+  Overall LLM accuracy      : 100%
+  API error rate            : 0%  (fix before M4 if > 0%)
+============================================================
+
+  DOCUMENTED RESULT (copy to portfolio/README):
+  llama3.1:8b scored 100% tool-call reliability on 10 signal
+  trials and 100% skip accuracy on 10 adversarial trials.
+  API error rate: 0% (M1 issue, independent of LLM).
+  Overall LLM accuracy: 100%.
+
+✅ M3 PASS — Proceed to Milestone 4 (LangGraph Brain)
+============================================================
+
+
+
+============================================================
+  RESULTS SUMMARY
+============================================================
+  Total / Signal / General  : 24 / 14 / 10
+============================================================
+  LLM BEHAVIOR:
+  ✅ Correct (tool + clean input + API OK) : 14/14
+  ⚠️  Tool fired but dirty input           : 0  ← LLM format bug
+  🔴 Tool fired, clean, API errored        : 0  ← M1 bug
+  ❌ LLM missed tool call                  : 0  ← LLM hallucination
+  ✅ Correct skips                         : 10/10
+  ❌ False positives                       : 0
+============================================================
+  LLM tool-call reliability : 100%  (fired when it should)
+  LLM input format accuracy : 100%  (passed clean ID, no quotes/brackets)
+  LLM skip accuracy         : 100%  (held back when it should)
+  Overall LLM accuracy      : 100%
+============================================================
+
+  DOCUMENTED RESULT (portfolio/README/interview):
+  llama3.1:8b — 14 signal trials, 10 adversarial skip trials, 4 dirty-input trials.
+  Tool-call reliability : 100%
+  Input format accuracy : 100%  (no silent strip() forgiveness)
+  Skip accuracy         : 100%
+  Overall LLM accuracy  : 100%
+
+✅ M3 PASS — Proceed to Milestone 4 (LangGraph Brain)
+============================================================
+
+llama3.1:8b scored 100% tool-call reliability across 14 signal trials (including 4 adversarial input-format trials with embedded quotes and brackets), 100% skip accuracy on 10 general cardiology questions, and 100% input format accuracy with no silent strip() correction. Proceed to Milestone 4.
+
+
+============================================================
+  RESULTS SUMMARY
+============================================================
+  Total / Signal / General  : 24 / 14 / 10
+============================================================
+  LLM BEHAVIOR:
+  ✅ Correct (tool + clean input + API OK) : 14/14
+  ⚠️  Tool fired but dirty input           : 0  ← LLM format bug
+  🔴 Tool fired, clean, API errored        : 0  ← M1 bug
+  ❌ LLM missed tool call                  : 0  ← LLM hallucination
+  ✅ Correct skips                         : 10/10
+  ❌ False positives                       : 0
+============================================================
+  LLM tool-call reliability : 100%  (fired when it should)
+  LLM input format accuracy : 100%  (passed clean ID, no quotes/brackets)
+  LLM skip accuracy         : 100%  (held back when it should)
+  Overall LLM accuracy      : 100%
+============================================================
+
+  DOCUMENTED RESULT (portfolio/README/interview):
+  llama3.1:8b — 14 signal trials, 10 adversarial skip trials, 4 dirty-input trials.
+  Tool-call reliability : 100%
+  Input format accuracy : 100%  (no silent strip() forgiveness)
+  Skip accuracy         : 100%
+  Overall LLM accuracy  : 100%
+
+✅ M3 PASS — Proceed to Milestone 4 (LangGraph Brain)
+============================================================

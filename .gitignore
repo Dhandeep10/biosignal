@@ -1,0 +1,20 @@
+# datasets
+data/
+*.npy
+
+# models
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# vector db
+knowledge_base/faiss_index/
+
+# python
+__pycache__/
+*.pyc
+
+# env
+venv/
+.env

@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/693a8320f9744cff9b02ce6c0b4a025f/artifacts
+end_time: 1775244834101
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 693a8320f9744cff9b02ce6c0b4a025f
+run_name: victorious-snail-687
+run_uuid: 693a8320f9744cff9b02ce6c0b4a025f
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775244833977
+status: 3
+tags: []
+user_id: dhandeepsingh

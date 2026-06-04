@@ -1,0 +1,14 @@
+**Clinical Impression**
+The ECG interpretation is Inconclusive with a confidence level of 53.8%. The heart rate is significantly elevated at 184 bpm, which may indicate tachyarrhythmia or other cardiac conditions. However, due to the low confidence and inconclusive classification, further evaluation is recommended.
+
+**Physiology**
+The high heart rate (184 bpm) suggests an abnormal rhythm. The HRV metrics show a relatively high mean RR interval (325.46 ms), but a moderate SDNN (170.74 ms). The PNN50% value is 18.18%, which may indicate some level of autonomic nervous system activity.
+
+**Evidence-Based Insight**
+While the exact diagnosis cannot be determined, it is essential to consider potential cardiac conditions that may cause tachyarrhythmia [tachycardia_guideline.pdf]. A heart rate above 180 bpm can be a sign of life-threatening arrhythmias, such as supraventricular tachycardia (SVT) or ventricular tachycardia (VT). However, without further clinical correlation and diagnostic testing, it is challenging to determine the underlying cause.
+
+**HRV Interpretation**
+The HRV metrics suggest some level of autonomic nervous system activity. However, due to the high heart rate and low confidence in the ECG interpretation, these findings should be interpreted with caution.
+
+**Next Clinical Steps**
+Repeat ECG/clinical correlation is recommended to further evaluate the patient's cardiac condition. If symptoms such as syncope, chest pain, or severe shortness of breath are present, urgent escalation advice is advised: "Please assess the patient immediately and consider emergency medical services if necessary."

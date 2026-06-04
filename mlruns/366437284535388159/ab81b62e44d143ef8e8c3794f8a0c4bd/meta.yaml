@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/ab81b62e44d143ef8e8c3794f8a0c4bd/artifacts
+end_time: 1775363524711
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: ab81b62e44d143ef8e8c3794f8a0c4bd
+run_name: burly-roo-821
+run_uuid: ab81b62e44d143ef8e8c3794f8a0c4bd
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775363524608
+status: 3
+tags: []
+user_id: dhandeepsingh

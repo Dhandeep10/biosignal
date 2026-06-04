@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/d1bf2c5a5c784c139ab3fca126396104/artifacts
+end_time: 1775246825460
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: d1bf2c5a5c784c139ab3fca126396104
+run_name: zealous-boar-215
+run_uuid: d1bf2c5a5c784c139ab3fca126396104
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775246808577
+status: 3
+tags: []
+user_id: dhandeepsingh

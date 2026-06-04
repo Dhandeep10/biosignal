@@ -1,0 +1,6 @@
+{
+  "screening_threshold": 0.3148716390132904,
+  "expected_sensitivity": 0.9501510574018127,
+  "expected_specificity": 0.6425947495744109,
+  "expected_npv": 0.99178582293885
+}

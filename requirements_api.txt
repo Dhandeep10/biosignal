@@ -1,0 +1,8 @@
+# requirements_api.txt
+fastapi[all]==0.111.0
+uvicorn==0.29.0
+torch==2.5.1
+scipy==1.13.0
+numpy==1.26.4
+pydantic==2.7.1
+requests==2.32.3

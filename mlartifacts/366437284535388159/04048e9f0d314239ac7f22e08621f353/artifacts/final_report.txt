@@ -1,0 +1,20 @@
+**Clinical Impression**
+The ECG interpretation is Inconclusive due to a lack of clear diagnostic features and low confidence level (0.0%).
+
+**Physiology**
+The patient's heart rate is reported as 0 bpm, which is physiologically impossible. This suggests an error in the data or equipment used for measurement.
+
+**Evidence-Based Insight**
+In cases where ECG interpretation is Inconclusive, it is recommended to repeat the ECG and correlate with clinical findings [guideline.pdf]. The American Heart Association emphasizes the importance of accurate ECG interpretation in guiding patient care [aha_ecg_guidelines.pdf].
+
+**HRV Interpretation**
+The HRV metrics indicate a high level of variability (SDNN: 57.03 ms, RMSSD: 78.2 ms) and a low quality flag due to a low RR count. However, the mean RR interval is significantly elevated (351.85 ms), which may be indicative of a conduction abnormality or other underlying condition.
+
+**Next Clinical Steps**
+Due to the Inconclusive ECG interpretation and potential for urgent risk (syncope, chest pain), it is essential to:
+
+* Repeat the ECG as soon as possible
+* Correlate with clinical findings and patient history
+* Consider urgent escalation if symptoms persist or worsen
+
+Please note that a heart rate of 0 bpm is physiologically impossible and requires immediate attention.

@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/df4e17f660e546699c06546f12234084/artifacts
+end_time: 1775667430415
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: df4e17f660e546699c06546f12234084
+run_name: mercurial-midge-701
+run_uuid: df4e17f660e546699c06546f12234084
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775667345453
+status: 3
+tags: []
+user_id: dhandeepsingh

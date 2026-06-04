@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/55d466553c4949c4b23e40cb6028e96a/artifacts
+end_time: 1775245857449
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 55d466553c4949c4b23e40cb6028e96a
+run_name: merciful-shrike-823
+run_uuid: 55d466553c4949c4b23e40cb6028e96a
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775245846523
+status: 3
+tags: []
+user_id: dhandeepsingh

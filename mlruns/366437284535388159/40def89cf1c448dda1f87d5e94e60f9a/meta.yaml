@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/40def89cf1c448dda1f87d5e94e60f9a/artifacts
+end_time: 1775666290114
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 40def89cf1c448dda1f87d5e94e60f9a
+run_name: orderly-wolf-663
+run_uuid: 40def89cf1c448dda1f87d5e94e60f9a
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775666290032
+status: 3
+tags: []
+user_id: dhandeepsingh

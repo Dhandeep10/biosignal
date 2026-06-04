@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/c43da7be46ed42608bbb08b2d4d3bff3/artifacts
+end_time: 1775246509077
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: c43da7be46ed42608bbb08b2d4d3bff3
+run_name: bemused-wren-446
+run_uuid: c43da7be46ed42608bbb08b2d4d3bff3
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775246447852
+status: 3
+tags: []
+user_id: dhandeepsingh

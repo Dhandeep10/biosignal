@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/455e74d19f1947ef9219ab43c3207bea/artifacts
+end_time: 1775669884612
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 455e74d19f1947ef9219ab43c3207bea
+run_name: omniscient-hog-842
+run_uuid: 455e74d19f1947ef9219ab43c3207bea
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775669866075
+status: 3
+tags: []
+user_id: dhandeepsingh

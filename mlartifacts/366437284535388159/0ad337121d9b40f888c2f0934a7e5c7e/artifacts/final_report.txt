@@ -1,0 +1,18 @@
+**Clinical Impression**
+The ECG interpretation suggests a high likelihood of pacing activity with a confidence level of 100.0%. The heart rate is elevated at 144 bpm, which may be consistent with pacemaker-mediated tachycardia.
+
+**Physiology**
+Pacing activity can be identified by the characteristic regular rhythm and narrow QRS complexes. The mean RR interval is 416.67 ms, indicating a rapid heart rate. The HRV metrics show low variability, particularly in the SDNN (69.44 ms) and RMSSD (138.89 ms), which may indicate reduced autonomic nervous system activity.
+
+**Evidence-Based Insight**
+The presence of pacing activity is consistent with pacemaker function [pacemaker_guideline.pdf]. However, it is essential to note that this interpretation is based solely on ECG analysis and should be correlated with clinical context and other diagnostic findings. Pacing activity can have various underlying causes, including hardware or software issues.
+
+**HRV Interpretation**
+The HRV metrics indicate low variability, which may suggest reduced autonomic nervous system activity. However, the quality flag indicates a "low RR count," which may affect the accuracy of these metrics.
+
+**Next Clinical Steps**
+Given the high likelihood of pacing activity and potential urgent risk (elevated heart rate), it is recommended to:
+
+* Correlate this ECG interpretation with clinical context and other diagnostic findings.
+* Consider repeating the ECG in a few minutes to assess for any changes in rhythm or variability.
+* If symptoms persist, such as palpitations or shortness of breath, consider urgent escalation to cardiology or emergency services.

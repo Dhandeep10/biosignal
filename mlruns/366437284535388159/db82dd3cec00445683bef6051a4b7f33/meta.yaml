@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/db82dd3cec00445683bef6051a4b7f33/artifacts
+end_time: 1775245749976
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: db82dd3cec00445683bef6051a4b7f33
+run_name: treasured-gull-216
+run_uuid: db82dd3cec00445683bef6051a4b7f33
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775245736795
+status: 3
+tags: []
+user_id: dhandeepsingh

@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/4c775488477a4f34936aa2c32efd7418/artifacts
+end_time: 1775366027444
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 4c775488477a4f34936aa2c32efd7418
+run_name: wise-stork-431
+run_uuid: 4c775488477a4f34936aa2c32efd7418
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775366001751
+status: 3
+tags: []
+user_id: dhandeepsingh

@@ -1,0 +1,17 @@
+**Clinical Impression**
+The ECG interpretation is Inconclusive with a confidence level of 53.1%. The heart rate is elevated at 123 bpm, but further analysis is required to determine the underlying cause.
+
+**Physiology**
+The HRV metrics indicate increased variability, with a mean RR interval of 487.5 ms and a standard deviation of normal-to-normal intervals (SDNN) of 200.57 ms. However, these values are not necessarily indicative of any specific physiological state.
+
+**Evidence-Based Insight**
+While the elevated heart rate may be concerning, it is essential to note that a single ECG reading does not provide sufficient information for a definitive diagnosis [guideline.pdf]. Further clinical correlation and potentially repeat ECGs are recommended to rule out underlying conditions such as tachyarrhythmias or other cardiac issues.
+
+**HRV Interpretation**
+The high pNN50 (71.43%) suggests increased heart rate variability, which can be seen in various physiological states. However, without further context, it is challenging to provide a clear interpretation of these metrics.
+
+**Next Clinical Steps**
+Given the Inconclusive classification and elevated heart rate, we recommend:
+- Repeat ECGs to monitor for any changes or underlying conditions.
+- Clinical correlation with patient history and physical examination findings.
+- Urgent escalation advice: If the patient experiences syncope, chest pain, sustained tachycardia (heart rate > 160 bpm), or severe bradycardia (heart rate < 40 bpm), seek immediate medical attention.

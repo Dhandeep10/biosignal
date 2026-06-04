@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/9fe800fadd074d0fba2249aa2a3609ad/artifacts
+end_time: 1775242683020
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 9fe800fadd074d0fba2249aa2a3609ad
+run_name: bald-fly-541
+run_uuid: 9fe800fadd074d0fba2249aa2a3609ad
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775242682914
+status: 3
+tags: []
+user_id: dhandeepsingh

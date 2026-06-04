@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/d95bbfb7b03e444080ee0090c79e3939/artifacts
+end_time: 1775669974678
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: d95bbfb7b03e444080ee0090c79e3939
+run_name: overjoyed-midge-455
+run_uuid: d95bbfb7b03e444080ee0090c79e3939
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775669959308
+status: 3
+tags: []
+user_id: dhandeepsingh

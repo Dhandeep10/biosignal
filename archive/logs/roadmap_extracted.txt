@@ -1,0 +1,1317 @@
+BioSignal Copilot 
+Complete Engineering Roadmap 
+MacBook Pro M2 Pro · 16 GB RAM · 15–20 hrs/week · Portfolio target 
+ 
+Project overview 
+BioSignal Copilot is a production-grade agentic system that ingests raw ECG signals, classifies arrhythmias using 
+a trained CNN, retrieves relevant medical literature via RAG, and synthesises a patient-friendly explanation using 
+a local LLM — all orchestrated through a LangGraph agent pipeline. Every component communicates via HTTP 
+APIs, meaning you can build, test, and debug each piece independently. 
+ 
+Goal End-to-end agentic biomedical signal analysis system 
+Timeline 8–10 weeks at 15–20 hrs/week 
+Hardware MacBook Pro M2 Pro, 16 GB unified memory 
+LLM llama3.1:8b via Ollama (Metal-accelerated, ~5.5 GB in memory) 
+Stack PyTorch (MPS) · FastAPI · Pydantic · LangChain · FAISS · LangGraph · 
+Ollama · MLflow · Streamlit · Docker Compose 
+Parallelism M1 and M2 can be built simultaneously in weeks 2–3. M3 gates M4. 
+ 
+ 
+M2 Pro memory budget (read this first) 
+Your 16 GB is unified — GPU and CPU share it. You must never run training and Ollama simultaneously. Here is 
+the breakdown at full runtime: 
+ 
+Component Memory Notes 
+macOS + background apps ~4 GB Always present 
+llama3.1:8b (4-bit via Ollama) ~5.5 GB Metal-accelerated 
+PyTorch CNN + FastAPI server ~1.5 GB MPS inference 
+FAISS index + LangChain ~0.5 GB CPU only 
+Headroom / OS swap buffer ~4.5 GB Keep this free 
+Training (replaces Ollama slot) ~3-5 GB Never run with Ollama 
+ 
+Daily dev session workflow 
+
+# Terminal 1 — keep running 
+ollama serve 
+ 
+# Terminal 2 — FastAPI backend 
+source biosignal-env/bin/activate 
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload --workers 1 
+ 
+# Terminal 3 — LangGraph agent 
+python agent.py 
+ 
+# When you need to train — FIRST stop Ollama: 
+ollama stop llama3.1:8b 
+python train.py 
+# Then restart Ollama when training is done  
+ollama serve 
+ 
+ 
+The 3 rules to avoid integration hell 
+Violating any one of these is the single most common reason this class of project fails. Read them before writing a 
+line of code. 
+ 
+Rule 1: API-first, always 
+Never let your LangGraph agent import your PyTorch model directly. All ML logic lives behind HTTP. If the 
+model server crashes, the agent gets a clean 500 error and can degrade gracefully. Direct imports turn 
+one broken component into a total system failure. 
+ 
+# WRONG — direct import couples everything 
+from model import ECGClassifier  # never do this inside LangGraph  
+ 
+# CORRECT — HTTP boundary isolates the failure 
+import requests 
+resp = requests.post("http://localhost:8000/api/predict", json=payload)  
+if resp.status_code != 200: 
+    state["error"] = "Signal analysis unavailable"  
+    return state 
+ 
+Rule 2: Pydantic contracts on every endpoint 
+The biggest integration bug is silent type mismatch. Your model expects numpy array shape (1,1000). 
+FastAPI receives JSON. LangGraph sends a Python list. Pydantic catches this at the boundary 
+immediately with a clear error, saving hours of debugging. 
+ 
+from pydantic import BaseModel 
+from typing import List 
+ 
+class SignalInput(BaseModel): 
+    signal: List[float]      # exactly what LangGraph must send  
+    sample_rate: int = 360   # MIT-BIH default 
+ 
+class PredictionOutput(BaseModel): 
+    classification: str       # "Normal" | "AFib" | "PVC"  
+    confidence: float          # 0.0 to 1.0  
+
+    heart_rate: float          # bpm 
+ 
+@app.post("/api/predict", response_model=PredictionOutput)  
+async def predict(body: SignalInput): 
+    ... 
+ 
+Rule 3: Pass summaries, not raw data 
+Never put a 1000-point ECG array into LangGraph state or the LLM prompt. The SignalNode transforms 
+raw data into a tiny JSON summary. That summary — not the raw signal — flows into every downstream 
+node. 
+ 
+# LangGraph state — note: no raw_signal array here 
+class AgentState(TypedDict): 
+    signal_path: str            # file path reference only  
+    prediction: dict            # 
+{"classification":"AFib","confidence":0.87,"heart_rate":110}  
+    hrv_metrics: dict           # {"sdnn":45.2,"rmssd":38.1,"pnn50":12.4 } 
+    rag_chunks: List[str]       # retrieved text passages  
+    final_report: str           # LLM output  
+    error: Optional[str]        # graceful failure field  
+ 
+ 
+ 
+ 
+Environment setup (do this on day 1) 
+Run these commands in order before touching any project code. This takes about 30 minutes on a fresh Mac. 
+ 
+1. Python environment 
+# Install pyenv to manage Python versions cleanly  
+brew install pyenv 
+echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.zshrc  
+echo 'export PATH="$PYENV_ROOT/bin:$PATH"' >> ~/.zshrc  
+echo 'eval "$(pyenv init -)"' >> ~/.zshrc 
+source ~/.zshrc 
+ 
+# Install Python 3.11 (most stable for this stack)  
+pyenv install 3.11.9 
+pyenv global 3.11.9 
+ 
+# Create project virtual environment 
+mkdir biosignal-copilot && cd biosignal-copilot 
+python -m venv biosignal-env 
+source biosignal-env/bin/activate 
+ 
+2. All Python dependencies 
+# requirements.txt — pin versions to avoid LangChain API drift  
+torch==2.3.0 
+torchvision==0.18.0 
+torchaudio==2.3.0 
+wfdb==4.1.2 
+
+scipy==1.13.0 
+numpy==1.26.4 
+scikit-learn==1.4.2 
+imbalanced-learn==0.12.3 
+fastapi==0.111.0 
+uvicorn==0.29.0 
+pydantic==2.7.1 
+langchain==0.2.6 
+langchain-community==0.2.6 
+langchain-core==0.2.10 
+langgraph==0.1.19 
+faiss-cpu==1.8.0 
+sentence-transformers==3.0.1 
+pypdf==4.2.0 
+mlflow==2.13.2 
+streamlit==1.35.0 
+requests==2.32.3 
+ 
+# Install everything 
+pip install -r requirements.txt 
+ 
+3. Ollama setup 
+# Install Ollama (Apple Silicon native) 
+brew install ollama 
+ 
+# Pull the model (4.7 GB download — do on good wifi) 
+ollama pull llama3.1:8b 
+ 
+# Verify Metal is being used 
+ollama run llama3.1:8b "Reply with just: OK"  
+# Should respond in under 3 seconds — if slow, Metal is not active 
+ 
+# Check available models 
+ollama list 
+ 
+4. Verify PyTorch MPS 
+python3 -c " 
+import torch 
+print(f'MPS available: {torch.backends.mps.is_available()}')  
+print(f'MPS built:     {torch.backends.mps.is_built()}')  
+x = torch.randn(1000, 1000).to('mps') 
+print(f'MPS tensor OK: {x.shape}') 
+" 
+ 
+# Expected output: 
+# MPS available: True 
+# MPS built:     True 
+# MPS tensor OK: torch.Size([1000, 1000]) 
+ 
+5. Project directory structure 
+biosignal-copilot/ 
+├── data/ 
+│   ├── raw/               # MIT-BIH .dat and .hea files 
+│   └── processed/         # numpy arrays after preprocessing  
+├── models/ 
+│   └── ecg_cnn.pth        # trained model weights  
+├── knowledge_base/ 
+│   ├── pdfs/              # cardiology guidelines  
+│   └── faiss_index/       # persisted FAISS index  
+
+├── api/ 
+│   ├── main.py            # FastAPI app 
+│   ├── model_loader.py    # singleton model loader  
+│   └── tools.py           # HRV, FFT functions  
+├── agent/ 
+│   ├── state.py           # LangGraph AgentState  
+│   ├── nodes.py           # all graph nodes  
+│   ├── graph.py           # graph assembly + routing  
+│   └── prompts.py         # all LLM prompts  
+├── rag/ 
+│   ├── ingest.py          # PDF ingestion + embedding  
+│   └── retriever.py       # FAISS query function  
+├── frontend/ 
+│   └── app.py             # Streamlit UI 
+├── train.py               # CNN training script  
+├── docker-compose.yml 
+├── Dockerfile 
+└── requirements.txt 
+ 
+ 
+MILESTONE 1   Weeks 1–2     difficulty: Straightforward 
+CNN Classifier + FastAPI Wrapper 
+ 
+Your existing PyTorch experience makes this the fastest milestone. The goal is to get your model out of a 
+notebook and behind a proper HTTP interface. Every other milestone depends on this running cleanly. 
+ 
+Step 1.1 — Download and prepare MIT-BIH data 
+# download_data.py 
+import wfdb 
+import os 
+ 
+RECORDS = [ 
+    "100","101","102","103","104","105","106","107","108","109",  
+    "111","112","113","114","115","116","117","118","119","121",  
+    "122","123","124","200","201","202","203","205","207","208",  
+    "209","210","212","213","214","215","217","219","220","221",  
+    "222","223","228","230","231","232","233","234"  
+] 
+ 
+os.makedirs("data/raw", exist_ok=True) 
+ 
+for rec in RECORDS: 
+    wfdb.dl_database("mitdb", "data/raw", records=[rec])  
+    print(f"Downloaded {rec}") 
+ 
+print("All records downloaded.") 
+ 
+Step 1.2 — Preprocessing pipeline 
+The two critical preprocessing steps are bandpass filtering (removes baseline wander and powerline noise) and 
+R-peak detection (enables beat segmentation). Every beat becomes a fixed-length 1D array fed to the CNN. 
+ 
+
+# preprocess.py 
+import wfdb 
+import numpy as np 
+from scipy.signal import butter, filtfilt, find_peaks  
+from collections import Counter 
+import os 
+ 
+# MIT-BIH annotation to class mapping 
+BEAT_LABELS = { 
+    "N": 0,   # Normal 
+    "L": 0,   # Left bundle branch block (treat as Normal for simplicity)  
+    "R": 0,   # Right bundle branch block 
+    "A": 1,   # Atrial Premature Beat 
+    "V": 2,   # Premature Ventricular Contraction  
+    "F": 3,   # Fusion beat 
+    "/": 4,   # Paced beat 
+} 
+CLASS_NAMES = ["Normal", "APB", "PVC", "Fusion", "Paced"]  
+ 
+def bandpass_filter(signal, lowcut=0.5, highcut=50.0, fs=360, order=4):  
+    """Remove baseline wander (< 0.5 Hz) and powerline noise (> 50 Hz)"""  
+    nyq = fs / 2 
+    low  = lowcut  / nyq 
+    high = highcut / nyq 
+    b, a = butter(order, [low, high], btype="band")  
+    return filtfilt(b, a, signal) 
+ 
+def segment_beats(signal, annotations, window=180):  
+    """Extract fixed-length window around each annotated R-peak""" 
+    beats, labels = [], [] 
+    for i, (sample, symbol) in enumerate(zip(annotations.sample, annotations.symbol)):  
+        if symbol not in BEAT_LABELS: 
+            continue 
+        start = sample - window 
+        end   = sample + window 
+        if start < 0 or end > len(signal): 
+            continue 
+        beats.append(signal[start:end])     # shape: (360,)  
+        labels.append(BEAT_LABELS[symbol]) 
+    return np.array(beats), np.array(labels)  
+ 
+def preprocess_record(record_path): 
+    record = wfdb.rdrecord(record_path) 
+    annots = wfdb.rdann(record_path, "atr") 
+    signal = record.p_signal[:, 0]          # lead II only  
+    signal = bandpass_filter(signal, fs=record.fs)  
+    # Normalise per-record 
+    signal = (signal - signal.mean()) / (signal.std() + 1e-8) 
+    return segment_beats(signal, annots) 
+ 
+# Run preprocessing 
+all_beats, all_labels = [], [] 
+RECORDS = [f"data/raw/{r}" for r in os.listdir("data/raw") if r.endswith(".hea")]  
+ 
+for hea in RECORDS: 
+    rec_path = hea.replace(".hea", "") 
+    try: 
+        beats, labels = preprocess_record(rec_path)  
+        all_beats.append(beats) 
+        all_labels.append(labels) 
+        print(f"Processed {rec_path}: {len(beats)} beats")  
+    except Exception as e: 
+        print(f"Skipped {rec_path}: {e}") 
+ 
+X = np.concatenate(all_beats)       # shape: (N, 360)  
+y = np.concatenate(all_labels) 
+ 
+print(f"\nClass distribution: {Counter(y)}") 
+
+print(f"Total beats: {len(X)}") 
+ 
+os.makedirs("data/processed", exist_ok=True)  
+np.save("data/processed/X.npy", X) 
+np.save("data/processed/y.npy", y) 
+ 
+Watch out 
+MIT-BIH is roughly 70% Normal beats. If you train without addressing this, your model will hit 90%+ 
+accuracy by predicting Normal every time — a useless classifier. You MUST handle class imbalance 
+before training. 
+ 
+Step 1.3 — CNN architecture 
+# model.py 
+import torch 
+import torch.nn as nn 
+ 
+class ECGClassifier(nn.Module): 
+    """1D CNN for ECG beat classification.  
+    Input:  (batch, 1, 360)   — single-lead beat window 
+    Output: (batch, 5)        — class logits 
+    """ 
+    def __init__(self, num_classes=5): 
+        super().__init__() 
+        self.features = nn.Sequential( 
+            # Block 1 
+            nn.Conv1d(1, 32, kernel_size=11, padding=5),  
+            nn.BatchNorm1d(32), 
+            nn.ReLU(), 
+            nn.MaxPool1d(2),          # 360 -> 180 
+            nn.Dropout(0.2), 
+            # Block 2 
+            nn.Conv1d(32, 64, kernel_size=7, padding=3),  
+            nn.BatchNorm1d(64), 
+            nn.ReLU(), 
+            nn.MaxPool1d(2),          # 180 -> 90 
+            nn.Dropout(0.2), 
+            # Block 3 
+            nn.Conv1d(64, 128, kernel_size=5, padding=2),  
+            nn.BatchNorm1d(128), 
+            nn.ReLU(), 
+            nn.AdaptiveAvgPool1d(8),  # 90 -> 8 
+        ) 
+        self.classifier = nn.Sequential( 
+            nn.Flatten(), 
+            nn.Linear(128 * 8, 256), 
+            nn.ReLU(), 
+            nn.Dropout(0.4), 
+            nn.Linear(256, num_classes), 
+        ) 
+ 
+    def forward(self, x): 
+        return self.classifier(self.features(x))  
+ 
+Step 1.4 — Training script (MPS-optimised) 
+# train.py 
+import os 
+
+import torch 
+import torch.nn as nn 
+import numpy as np 
+from torch.utils.data import DataLoader, TensorDataset  
+from sklearn.model_selection import train_test_split  
+from sklearn.utils.class_weight import compute_class_weight 
+from model import ECGClassifier 
+ 
+# Critical: enable MPS fallback for unsupported ops  
+os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"  
+ 
+DEVICE = torch.device("mps" if torch.backends.mps.is_available() else "cpu")  
+print(f"Training on: {DEVICE}") 
+ 
+# Load preprocessed data 
+X = np.load("data/processed/X.npy").astype(np.float32)  
+y = np.load("data/processed/y.npy").astype(np.int64)  
+ 
+# Handle class imbalance with class weights  
+class_weights = compute_class_weight("balance d", classes=np.unique(y), y=y) 
+weights_tensor = torch.tensor(class_weights, dtype=torch.float32).to(DEVICE)  
+ 
+# Train/val split 
+X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2, stratify=y, 
+random_state=42) 
+ 
+# Add channel dim: (N, 360) -> (N, 1, 360) 
+X_train = X_train[:, np.newaxis, :] 
+X_val   = X_val[:, np.newaxis, :] 
+ 
+train_ds = TensorDataset(torch.from_numpy(X_train), torch.from_numpy(y_train))  
+val_ds   = TensorDataset(torch.from_numpy(X_val),   torch.from_numpy(y_val))  
+train_dl = DataLoader(train_ds, batch_size=256, shuffle=True,  num_workers=0)  
+val_dl   = DataLoader(val_ds,   batch_size=256, shuffle=False, num_workers=0)  
+ 
+# Note: num_workers=0 required on macOS with MPS  
+ 
+model     = ECGClassifier(num_classes=5).to(DEVICE)  
+criterion = nn.CrossEntropyLoss(weight=weights_tensor)  
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e -3, weight_decay=1e-4) 
+scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max =30) 
+ 
+EPOCHS = 30 
+best_val_acc = 0.0 
+ 
+for epoch in range(EPOCHS): 
+    model.train() 
+    train_loss = 0 
+    for xb, yb in train_dl: 
+        xb, yb = xb.to(DEVICE), yb.to(DEVICE) 
+        optimizer.zero_grad() 
+        loss = criterion(model(xb), yb) 
+        loss.backward() 
+        optimizer.step() 
+        train_loss += loss.item() 
+    scheduler.step() 
+ 
+    # Validation 
+    model.eval() 
+    correct = total = 0 
+    with torch.no_grad(): 
+        for xb, yb in val_dl: 
+            xb, yb = xb.to(DEVICE), yb.to(DEVICE) 
+            preds = model(xb).argmax(dim=1) 
+            correct += (preds == yb).sum().item() 
+            total   += yb.size(0) 
+ 
+
+    val_acc = correct / total 
+    print(f"Epoch {epoch+1:02d}/{EPOCHS}  loss={train_loss/len(train_dl):.4f}  
+val_acc={val_acc:.4f}") 
+ 
+    if val_acc > best_val_acc: 
+        best_val_acc = val_acc 
+        torch.save(model.state_dict(), "models/ecg_cnn.pth")  
+        print(f"  -> Saved best model (acc={val_acc:.4f})") 
+ 
+print(f"\nTraining complete. Best val acc: {best_val_acc:.4f}")  
+ 
+Step 1.5 — FastAPI wrapper 
+The model is loaded exactly once on startup via a lifespan context manager. This is the correct pattern — do not 
+load inside the endpoint function. 
+ 
+# api/model_loader.py 
+import torch 
+import os 
+from model import ECGClassifier 
+ 
+os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"  
+DEVICE = torch.device("mps" if torch.backends.mps.is_available() else "cpu")  
+CLASS_NAMES = ["Normal", "APB", "PVC", "Fusion", "Paced"]  
+ 
+model = None   # singleton 
+ 
+def load_model(path="models/ecg_cnn.pth"):  
+    global model 
+    m = ECGClassifier(num_classes=5).to(DEVICE)  
+    m.load_state_dict(torch.load(path, map_location=DEVICE))  
+    m.eval() 
+    model = m 
+    print(f"Model loaded on {DEVICE}") 
+ 
+def predict(signal_array): 
+    """signal_array: list of 360 floats""" 
+    import numpy as np 
+    x = torch.tensor(signal_array, dtype=torch.float32)  
+    x = x.unsqueeze(0).unsqueeze(0).to(DEVICE)  # (1,1,360)  
+    with torch.no_grad(): 
+        logits = model(x) 
+        probs  = torch.softmax(logits, dim=1) 
+    conf, idx = probs.max(dim=1) 
+    return CLASS_NAMES[idx.item()], round(conf.item(), 4)  
+ 
+# api/tools.py 
+import numpy as np 
+from scipy.signal import find_peaks 
+ 
+def calculate_hrv(rr_intervals_ms: list) -> dict: 
+    """HRV metrics from R-R intervals in milliseconds.""" 
+    rr = np.array(rr_intervals_ms, dtype=float)  
+    if len(rr) < 2: 
+        return {"error": "Insufficient R-R intervals"} 
+    diff = np.diff(rr) 
+    return { 
+        "mean_rr_ms":  round(float(rr.mean()), 2),  
+        "sdnn_ms":     round(float(rr.std()), 2),       # overall HRV  
+        "rmssd_ms":    round(float(np.sqrt((diff**2).mean())), 2),  # short -term 
+        "pnn50_pct":   round(float((np.abs(diff) > 50).mean() * 100), 2),  
+
+        "heart_rate":  round(float(60000 / rr.mean()), 1), 
+    } 
+ 
+def get_rr_intervals(signal: list, fs: int = 360) -> list: 
+    """Detect R-peaks and return R-R intervals in ms.""" 
+    sig = np.array(signal) 
+    peaks, _ = find_peaks(sig, distance=fs*0.5, height=sig.mean())  
+    if len(peaks) < 2: 
+        return [] 
+    rr_samples = np.diff(peaks) 
+    return (rr_samples / fs * 1000).tolist()  
+ 
+# api/main.py 
+from contextlib import asynccontextmanager  
+from fastapi import FastAPI, HTTPException  
+from pydantic import BaseModel 
+from typing import List 
+import numpy as np 
+from api.model_loader import load_model, predict  
+from api.tools import calculate_hrv, get_rr_intervals  
+ 
+@asynccontextmanager 
+async def lifespan(app: FastAPI): 
+    load_model()          # runs once on startup  
+    yield 
+    # cleanup on shutdown if needed 
+ 
+app = FastAPI(title="BioSignal API", lifespan=lifespan)  
+ 
+class SignalInput(BaseModel): 
+    signal: List[float] 
+    sample_rate: int = 360 
+ 
+class PredictionOutput(BaseModel): 
+    classification: str 
+    confidence: float 
+    heart_rate: float 
+    is_abnormal: bool 
+ 
+class HRVInput(BaseModel): 
+    signal: List[float] 
+    sample_rate: int = 360 
+ 
+@app.get("/health") 
+async def health(): 
+    return {"status": "ok"} 
+ 
+@app.post("/api/predict", response_model=PredictionOutput)  
+async def api_predict(body: SignalInput): 
+    if len(body.signal) < 360: 
+        raise HTTPException(400, "Signal must be at least 360 samples")  
+    # Use central 360 samples 
+    window = body.signal[:360] 
+    cls, conf = predict(window) 
+    rr = get_rr_intervals(body.signal, body.sample_rate)  
+    hr = 60000 / np.mean(rr) if rr else 0.0  
+    return PredictionOutput( 
+        classification=cls, 
+        confidence=conf, 
+        heart_rate=round(hr, 1), 
+        is_abnormal=(cls != "Normal"), 
+    ) 
+ 
+@app.post("/api/tools/hrv") 
+async def api_hrv(body: HRVInput): 
+    rr = get_rr_intervals(body.signal, body.sample_rate)  
+
+    if not rr: 
+        raise HTTPException(400, "Could not detect R -peaks") 
+    return calculate_hrv(rr) 
+ 
+# Run with: uvicorn api.main:app --host 0.0.0.0 --port 8000 --workers 1 
+ 
+Integration test gate 
+Run: curl -X POST http://localhost:8000/api/predict -H "Content-Type: application/json" -d '{"signal": [<360 
+comma-separated floats>]}' Expected response: 
+{"classification":"Normal","confidence":0.94,"heart_rate":72.3,"is_abnormal":false} If this works in under 
+300ms, M1 is complete. Lock this code. Do not change the API contract after this point. 
+ 
+Portfolio signal 
+FastAPI auto-generates a Swagger UI at localhost:8000/docs with your full API schema. Screenshot this. It 
+shows production API design skills. Add the Pydantic model diagram to your portfolio README. 
+ 
+ 
+MILESTONE 2   Week 2–3 (parallel with M1)     difficulty: Medium 
+RAG Knowledge Base 
+ 
+Build this completely independently of M1. It has zero dependencies on your CNN or FastAPI. You can work on 
+both in the same week — train the model in one terminal session, build the RAG pipeline in another. 
+ 
+Step 2.1 — Curate the corpus 
+Gather 5–8 PDFs from these open-access sources: 
+• AHA/ACC Guideline on the Evaluation and Management of Patients with Bradycardia (2018) — 
+circ.ahajournals.org 
+• ESC Guidelines for the management of atrial fibrillation (2020) — academic.oup.com/eurheartj 
+• PhysioNet MIT-BIH Arrhythmia Database documentation — physionet.org 
+• Any open-access ECG interpretation textbook chapter (search PubMed Central for "ECG interpretation 
+review") 
+ 
+Save all PDFs to knowledge_base/pdfs/. You do not need more than 8 — quality of chunking matters more than 
+volume. 
+ 
+Step 2.2 — Ingest, chunk, and embed 
+# rag/ingest.py 
+from langchain_community.document_loaders import PyPDFLoader  
+from langchain.text_splitter import RecursiveCharacterTextSplitter  
+from langchain_community.embeddings import HuggingFaceEmbeddings  
+from langchain_community.vectorstores import FAISS  
+import os 
+ 
+PDF_DIR   = "knowledge_base/pdfs" 
+
+INDEX_DIR = "knowledge_base/faiss_index" 
+ 
+def ingest_pdfs(): 
+    # Load all PDFs 
+    all_docs = [] 
+    for fname in os.listdir(PDF_DIR): 
+        if not fname.endswith(".pdf"): 
+            continue 
+        path = os.path.join(PDF_DIR, fname) 
+        loader = PyPDFLoader(path) 
+        docs = loader.load() 
+        for d in docs: 
+            d.metadata["source_file"] = fname 
+        all_docs.extend(docs) 
+        print(f"Loaded {fname}: {len(docs)} pages")  
+ 
+    # Chunk — 700 tokens with 100 overlap preserves context across boundaries  
+    splitter = RecursiveCharacterTextSplitter(  
+        chunk_size=700, 
+        chunk_overlap=100, 
+        separators=["\n\n", "\n", ". ", " "], 
+    ) 
+    chunks = splitter.split_documents(all_docs)  
+    print(f"\nTotal chunks: {len(chunks)}") 
+ 
+    # Embed with a local model — no API cost, MPS-accelerated 
+    embeddings = HuggingFaceEmbeddings( 
+        model_name="sentence-transformers/all-MiniLM-L6-v2", 
+        model_kwargs={"device": "mps"}, 
+        encode_kwargs={"normalize_embeddings": True},  
+    ) 
+ 
+    # Build and save FAISS index 
+    vectorstore = FAISS.from_documents(chunks, embeddings) 
+    os.makedirs(INDEX_DIR, exist_ok=True) 
+    vectorstore.save_local(INDEX_DIR) 
+    print(f"FAISS index saved to {INDEX_DIR}")  
+    return vectorstore 
+ 
+if __name__ == "__main__": 
+    ingest_pdfs() 
+ 
+Step 2.3 — Retriever function 
+# rag/retriever.py 
+from langchain_community.embeddings import HuggingFaceEmbeddings  
+from langchain_community.vectorstores import FAISS  
+ 
+INDEX_DIR = "knowledge_base/faiss_index" 
+ 
+_vectorstore = None   # singleton 
+ 
+def _load_index(): 
+    global _vectorstore 
+    if _vectorstore is None: 
+        embeddings = HuggingFaceEmbeddings( 
+            model_name="sentence-transformers/all-MiniLM-L6-v2", 
+            model_kwargs={"device": "mps"}, 
+            encode_kwargs={"normalize_embeddings": True},  
+        ) 
+        _vectorstore = FAISS.load_local( 
+            INDEX_DIR, 
+            embeddings, 
+            allow_dangerous_deserialization=True, 
+
+        ) 
+    return _vectorstore 
+ 
+def retrieve(query: str, k: int = 4) -> list[dict]: 
+    """Return top-k most relevant chunks for a query. 
+    Returns list of dicts with "content" and "source" keys.  
+    """ 
+    vs = _load_index() 
+    docs = vs.similarity_search(query, k=k)  
+    return [ 
+        {"content": d.page_content, "source": d.metadata.get("source_file", "unknown")}  
+        for d in docs 
+    ] 
+ 
+Integration test gate 
+Run: python -c "from rag.retriever import retrieve; results = retrieve('What are the ECG signs of atrial 
+fibrillation?', k=3); [print(r['source'], r['content'][:200]) for r in results]" The top result must contain clinical 
+terms like "irregular RR intervals", "absent P waves", or "fibrillatory waves". If results are generic, your 
+chunk size is too large — reduce to 400 tokens. 
+ 
+Watch out 
+LangChain releases break API compatibility frequently. You pinned langchain==0.2.6 in requirements.txt — 
+do not upgrade mid-project. The allow_dangerous_deserialization=True flag is required for local FAISS 
+loading in langchain 0.2.x — without it you get a silent failure. 
+ 
+ 
+MILESTONE 3   Week 3–4     difficulty: Critical gate — do not skip 
+LLM Tool-Calling Stress Test 
+ 
+This is the milestone with no deliverable. Its only output is a decision: which LLM to use and how to structure tool 
+calls reliably. Discovering this problem here — with a simple 2-file script — is 10x easier than discovering it in M4 
+with a full graph wired up. 
+ 
+Step 3.1 — Minimal tool-calling test harness 
+# test_llm_tools.py 
+from langchain_community.llms import Ollama  
+from langchain.agents import initialize_agent, AgentType  
+from langchain.tools import tool 
+import requests 
+import json 
+ 
+# The one tool: calls your M1 FastAPI endpoint  
+@tool 
+def analyze_ecg_signal(signal_json: str) -> str: 
+    """ 
+    Analyzes an ECG signal for arrhythmia classification.  
+    Input: JSON string with key "signal" containing a list of floats.  
+    Returns: JSON string with classification, confidence, and heart_rate.  
+    Use this tool whenever asked to analyze an ECG or heart signal.  
+    """ 
+    try: 
+
+        payload = json.loads(signal_json) 
+        resp = requests.post( 
+            "http://localhost:8000/api/predict", 
+            json=payload, 
+            timeout=10, 
+        ) 
+        return resp.json() 
+    except Exception as e: 
+        return {"error": str(e)} 
+ 
+llm = Ollama( 
+    model="llama3.1:8b", 
+    base_url="http://localhost:11434", 
+    temperature=0.0, 
+) 
+ 
+agent = initialize_agent( 
+    tools=[analyze_ecg_signal], 
+    llm=llm, 
+    agent=AgentType.STRUCTURED_CHAT_ZERO_SHOT_REACT_DESCRIPTION,  
+    verbose=True, 
+    max_iterations=3, 
+) 
+ 
+# Generate dummy signal 
+import numpy as np 
+dummy_signal = np.random.randn(360).tolist()  
+ 
+# Run 20 trials 
+tool_called    = 0 
+hallucinated   = 0 
+ 
+for i in range(20): 
+    try: 
+        result = agent.invoke({ 
+            "input": f"Please analyze this ECG signal and tell me if it shows any 
+arrhythmia. Signal data: {{"signal": {dummy_signal[:20]}... (360 values total)}}"  
+        }) 
+        output = result["output"] 
+        # Check if API was actually called (look for real confidence values)  
+        if "confidence" in output.lower() or "classification" in  output.lower(): 
+            tool_called += 1 
+            print(f"Trial {i+1}: TOOL CALLED ✓") 
+        else: 
+            hallucinated += 1 
+            print(f"Trial {i+1}: HALLUCINATED ✗ — {output[:100]}") 
+    except Exception as e: 
+        hallucinated += 1 
+        print(f"Trial {i+1}: ERROR ✗ — {e}") 
+ 
+reliability = tool_called / 20 * 100 
+print(f"\nReliability: {reliability:.0f}% ({tool_called}/20 tool calls)")  
+print("PASS: proceed to M4" if reliability >= 80 else "FAIL: switch model or strategy")  
+ 
+Step 3.2 — Decision tree based on results 
+ 
+>=80% reliable Use llama3.1:8b as-is. Proceed to M4. 
+60–79% reliable Add a structured output prefix to your system prompt (see Step 3.3). Re-run the 
+20-trial test. 
+<60% reliable Switch to qwen2.5:7b (ollama pull qwen2.5:7b) and re-run. If still failing, use 
+forced JSON mode (Step 3.4). 
+
+ 
+Step 3.3 — Structured output system prompt (if needed)  
+# Add this system prompt to force tool use  
+SYSTEM_PROMPT = """You are a biomedical signal analysis assistant.  
+ 
+RULES: 
+1. You MUST use the analyze_ecg_signal tool for every signal analysis request.  
+2. Never make up or estimate signal analysis results.  
+3. Only report what the tool returns. 
+4. If the tool fails, say "Signal analysis service unavailable."  
+ 
+Always think: Do I need to call a tool? For signal analysis: YES, always.  
+""" 
+ 
+llm = Ollama( 
+    model="llama3.1:8b", 
+    system=SYSTEM_PROMPT, 
+    temperature=0.0, 
+) 
+ 
+Step 3.4 — Forced JSON mode (nuclear option) 
+If reliability is still below 80%, bypass the agent framework entirely. Have the LLM only do reasoning, not tool 
+dispatch. Your Python code handles all tool calls. 
+ 
+# Forced approach: LLM reasons, Python execute s 
+# In each LangGraph node, call tools in Python, then pass results to LLM  
+ 
+def signal_node(state: AgentState) -> AgentState: 
+    # Python calls the tool — no LLM involvement 
+    resp = requests.post("http://localhost:8000/api/predict",  
+                         json={"signal": state["signal_data"]}) 
+    state["prediction"] = resp.json() 
+    return state 
+ 
+def synthesis_node(state: AgentState) -> AgentState: 
+    # LLM only synthesises from pre-collected data — never dispatches tools 
+    prompt = build_synthesis_prompt(state) 
+    state["final_report"] = llm.invoke(prompt)  
+    return state 
+ 
+# This pattern is MORE reliable and simpler than agent -based tool calling. 
+# Use it if llama3.1:8b tool reliability is below 80%.  
+ 
+Integration test gate 
+Your M3 exit criterion is a documented reliability score. Write it down: "llama3.1:8b scored 85% tool-call 
+reliability on 20 trials using structured output system prompt." This sentence is what you say in interviews 
+when asked about your LLM selection process. 
+ 
+Portfolio signal 
+This is the piece most candidates cannot articulate. "I benchmarked 3 local LLMs for tool-calling reliability 
+before building the orchestration layer" is a sentence that makes interviewers lean forward. Keep your test 
+results — screenshot the terminal output. 
+ 
+
+ 
+MILESTONE 4   Weeks 4–7     difficulty: Hardest milestone 
+LangGraph Orchestration Brain 
+ 
+This is the actual project. Everything before this was setup. Budget 3 full weeks here. The complexity is not the 
+code — it's debugging why the graph took the wrong path, why the LLM ignored the RAG chunks, and why a 
+node silently returned the wrong state key. 
+ 
+Step 4.1 — State definition 
+# agent/state.py 
+from typing import TypedDict, Optional, List  
+ 
+class AgentState(TypedDict): 
+    # Input 
+    signal_data: List[float]       # raw ECG array (never sent to LLM)  
+    sample_rate: int 
+    patient_context: str           # e.g. "65-year-old male, hypertension" 
+ 
+    # Signal processing results 
+    prediction: dict               # 
+{"classification","confidence","heart_rate","is_abnormal"}  
+    hrv_metrics: dict              # {"sdnn_ms","rmssd_ms","pnn50_pct","heart_rate"}  
+ 
+    # RAG results 
+    rag_query: str                 # query sent to FAISS  
+    rag_chunks: List[dict]         # [{"content":"...","source":"..."}]  
+ 
+    # Output 
+    final_report: str              # patient-friendly explanation 
+ 
+    # Error handling 
+    error: Optional[str]           # if any node fails, set this and route to error 
+handler 
+    node_log: List[str]            # append node name on entry — useful for debugging 
+ 
+Step 4.2 — Graph nodes 
+# agent/nodes.py 
+import requests 
+from langchain_community.llms import Ollama  
+from rag.retriever import retrieve 
+from agent.state import AgentState 
+from agent.prompts import SYNTHESIS_PROMPT  
+ 
+API_BASE = "http://localhost:8000" 
+ 
+llm = Ollama( 
+    model="llama3.1:8b", 
+    base_url="http://localhost:11434", 
+    temperature=0.1, 
+    num_predict=600, 
+) 
+ 
+ 
+
+def signal_node(state: AgentState) -> AgentState: 
+    """Hit the FastAPI /predict endpoint. Popu late prediction + hrv_metrics.""" 
+    state["node_log"] = state.get("node_log", []) + ["signal_node"]  
+    try: 
+        resp = requests.post( 
+            f"{API_BASE}/api/predict", 
+            json={"signal": state["signal_data"], "sample_rate": 
+state.get("sample_rate", 360)}, 
+            timeout=15, 
+        ) 
+        resp.raise_for_status() 
+        state["prediction"] = resp.json() 
+ 
+        # Also fetch HRV 
+        hrv_resp = requests.post( 
+            f"{API_BASE}/api/tools/hrv", 
+            json={"signal": state["signal_data"]},  
+            timeout=15, 
+        ) 
+        state["hrv_metrics"] = hrv_resp.json() if hrv_resp.status_code == 200 else {}  
+ 
+    except requests.exceptions.ConnectionError:  
+        state["error"] = "Signal analysis service is offline" 
+    except Exception as e: 
+        state["error"] = f"Signal node failed: {str(e)}"  
+    return state 
+ 
+ 
+def rag_node(state: AgentState) -> AgentState: 
+    """Query FAISS with the detected anomaly. Populate rag_chunks."""  
+    state["node_log"] = state.get("node_log", []) + ["rag_node"]  
+    try: 
+        cls = state["prediction"].get("classification", "unknown")  
+        hr  = state["prediction"].get("heart_rate", 0)  
+        query = ( 
+            f"Clinical presentation, ECG characteristics, and management of {cls}. "  
+            f"Heart rate {hr:.0f} bpm. Differential diagnosis and risk factors."  
+        ) 
+        state["rag_query"] = query 
+        state["rag_chunks"] = retrieve(query, k=4)  
+    except Exception as e: 
+        state["rag_chunks"] = [] 
+        # Do not set error — a RAG failure degrades gracefully 
+    return state 
+ 
+ 
+def synthesis_node(state: AgentState) -> AgentState: 
+    """Pass all accumulated state to LLM. Generate patient -friendly report.""" 
+    state["node_log"] = state.get("node_log", []) + ["synthesis_node"]  
+    try: 
+        prompt = SYNTHESIS_PROMPT.format( 
+            classification=state["prediction"].get("classification", "Unknown"),  
+            confidence=state["prediction"].get("confidence", 0 ), 
+            heart_rate=state["prediction"].get("heart_rate", 0),  
+            hrv=state.get("hrv_metrics", {}), 
+            patient_context=state.get("patient_context", "No context provided"),  
+            rag_chunks="\n\n".join( 
+                f"[Source: {c['source']}]\n{c['content']}" 
+                for c in state.get("rag_chunks", []) 
+            ) or "No literature retrieved.", 
+        ) 
+        state["final_report"] = llm.invoke(prompt)  
+    except Exception as e: 
+        state["final_report"] = f"Report generation failed: {str(e)}" 
+    return state 
+ 
+ 
+def error_node(state: AgentState) -> AgentState: 
+
+    """Graceful error report when upstream nodes fail."""  
+    state["node_log"] = state.get("node_log", []) + ["error_node"]  
+    state["final_report"] = ( 
+        f"Analysis could not be completed: {state.get('error', 'Unknown error')}. Please 
+ensure the signal analysis service is running."  
+    ) 
+    return state 
+ 
+Step 4.3 — LLM synthesis prompt 
+# agent/prompts.py 
+ 
+SYNTHESIS_PROMPT = """You are a clinical decision support assistant.  
+Write a clear, professional report for a physician reviewing this ECG result.  
+ 
+=== SIGNAL ANALYSIS RESULTS === 
+Classification : {classification} 
+Confidence     : {confidence:.1%} 
+Heart Rate     : {heart_rate:.0f} bpm 
+HRV Metrics    : {hrv} 
+Patient Context: {patient_context} 
+ 
+=== RETRIEVED MEDICAL LITERATURE === 
+{rag_chunks} 
+ 
+=== INSTRUCTIONS === 
+1. Begin with a one-sentence clinical summary of the finding.  
+2. Explain what this classification means physiologically (2-3 sentences). 
+3. Reference at least ONE piece of information from the Retrieved Literature above.  
+   You MUST cite the source file name in brackets, e.g. [aha_guidelines.pdf].  
+4. Note the HRV interpretation in clinical terms. 
+5. Suggest 2-3 appropriate next clinical steps. 
+6. Keep the total response under 300 words.  
+7. Do NOT speculate beyond the data provided.  
+ 
+Report:""" 
+ 
+Step 4.4 — Graph assembly and routing 
+# agent/graph.py 
+from langgraph.graph import StateGraph, END  
+from agent.state import AgentState 
+from agent.nodes import signal_node, rag_node, synthesis_node, error_node  
+ 
+ 
+def route_after_signal(state: AgentState) -> str: 
+    """Conditional edge: error → error_node, abnormal → rag, normal → synthesis."""  
+    if state.get("error"): 
+        return "error" 
+    if state["prediction"].get("is_abnormal", False):  
+        return "abnormal" 
+    return "normal" 
+ 
+ 
+def build_graph(): 
+    g = StateGraph(AgentState) 
+ 
+    # Register nodes 
+    g.add_node("signal",    signal_node) 
+    g.add_node("rag",       rag_node) 
+
+    g.add_node("synthesis", synthesis_node)  
+    g.add_node("error",     error_node) 
+ 
+    # Entry point 
+    g.set_entry_point("signal") 
+ 
+    # Conditional routing after signal node  
+    g.add_conditional_edges( 
+        "signal", 
+        route_after_signal, 
+        { 
+            "error":    "error", 
+            "abnormal": "rag", 
+            "normal":   "synthesis", 
+        } 
+    ) 
+ 
+    # Fixed edges 
+    g.add_edge("rag",       "synthesis") 
+    g.add_edge("synthesis", END) 
+    g.add_edge("error",     END) 
+ 
+    return g.compile() 
+ 
+ 
+# Usage 
+if __name__ == "__main__": 
+    import numpy as np 
+    graph = build_graph() 
+ 
+    # Test with dummy signal 
+    result = graph.invoke({ 
+        "signal_data":    np.random.randn(360).tolist(),  
+        "sample_rate":    360, 
+        "patient_context": "72-year-old female, known hypertension, palpitations",  
+    }) 
+ 
+    print("\n=== Node execution log ===") 
+    print(" -> ".join(result["node_log"])) 
+    print("\n=== Final Report ===") 
+    print(result["final_report"]) 
+ 
+Integration test gate 
+Run: python agent/graph.py with a signal you know is abnormal (use a real AFib sample from MIT-BIH). 
+Watch the node_log print: ["signal_node", "rag_node", "synthesis_node"] Then run with a Normal signal 
+and verify: ["signal_node", "synthesis_node"] — rag_node skipped. Final report must contain a source 
+citation in brackets like [aha_afib_guidelines.pdf]. 
+ 
+Watch out 
+The two most common M4 failures: (1) LLM ignores the Retrieved Literature and writes generic cardiology 
+text — fix by adding "You MUST cite the source file name" to the prompt. (2) Graphs crash on node 
+exception instead of routing to error_node — fix by wrapping every requests.post() call in try/except and 
+setting state["error"] instead of raising. 
+ 
+Portfolio signal 
+Record a 90-second terminal demo video: type the python command, watch the node log scroll, see the 
+final report appear with a RAG citation. This video is your primary portfolio artifact. Host it on YouTube 
+unlisted and link it in your README. 
+
+ 
+ 
+MILESTONE 5   Weeks 7–9     difficulty: Medium 
+Docker + MLflow + Streamlit Demo 
+ 
+This milestone makes the project presentable. A working terminal demo is good. A working browser UI you can 
+hand to anyone is great. MLflow traces show engineering maturity. The README ties it all together. 
+ 
+Step 5.1 — MLflow tracing inside LangGraph 
+MLflow autolog does not support LangGraph. Add 3–4 lines of manual logging per node. This is the correct 
+approach. 
+ 
+# agent/nodes.py — updated with MLflow logging 
+import mlflow 
+ 
+def signal_node(state: AgentState) -> AgentState: 
+    state["node_log"] = state.get("node_log", []) + ["signal_node"] 
+    try: 
+        resp = requests.post(f"{API_BASE}/api/predict",  
+                             json={"signal": state["signal_data"]}, timeout=15)  
+        resp.raise_for_status() 
+        state["prediction"] = resp.json() 
+ 
+        # MLflow — log key facts about this node execution  
+        mlflow.log_param("signal_length",   len(state["signal_data"]))  
+        mlflow.log_metric("confidence",     state["prediction"]["confidence"])  
+        mlflow.log_param("classification",  state["prediction"]["classification"]) 
+        mlflow.log_param("is_abnormal",     state["prediction"]["is_abnormal"])  
+    except Exception as e: 
+        state["error"] = str(e) 
+    return state 
+ 
+def rag_node(state: AgentState) -> AgentState: 
+    state["node_log"] = state.get("node_log", []) + ["rag_node"]  
+    state["rag_chunks"] = retrieve(state["rag_query"], k=4)  
+ 
+    # MLflow — log what was retrieved 
+    mlflow.log_param("rag_query",       state["rag_query"])  
+    mlflow.log_param("rag_chunks_count", len(sta te["rag_chunks"])) 
+    sources = [c["source"] for c in state["rag_chunks"]]  
+    mlflow.log_param("rag_sources",     str(sources))  
+    return state 
+ 
+def synthesis_node(state: AgentState) -> AgentState: 
+    state["node_log"] = state.get("node_log", []) + ["s ynthesis_node"] 
+    prompt = SYNTHESIS_PROMPT.format(**build_prompt_kwargs(state))  
+ 
+    # MLflow — log prompt and response 
+    mlflow.log_text(prompt,                    "synthesis_prompt.txt")  
+    state["final_report"] = llm.invoke(prompt)  
+    mlflow.log_text(state["final_report"],     "final_report.txt")  
+    mlflow.log_param("nodes_visited",          " -> ".join(state["node_log"])) 
+    return state 
+ 
+# Wrap the full graph run in an MLflow experiment  
+
+# agent/graph.py — updated run section 
+import mlflow 
+ 
+mlflow.set_tracking_uri("http://localhost:5000")  
+mlflow.set_experiment("biosignal-copilot") 
+ 
+def run_pipeline(signal_data, patient_context=""):  
+    graph = build_graph() 
+    with mlflow.start_run(): 
+        result = graph.invoke({ 
+            "signal_data":     signal_data, 
+            "sample_rate":     360, 
+            "patient_context": patient_context, 
+        }) 
+    return result 
+ 
+Step 5.2 — Streamlit frontend 
+# frontend/app.py 
+import streamlit as st 
+import numpy as np 
+import sys 
+sys.path.append("..") 
+from agent.graph import run_pipeline 
+ 
+st.set_page_config(page_title="BioSignal Copilot", page_icon="heart", layout="centered")  
+st.title("BioSignal Copilot") 
+st.caption("ECG arrhythmia analysis powered by CNN + RAG + LangGraph")  
+ 
+st.divider() 
+ 
+context = st.text_input( 
+    "Patient context (optional)", 
+    placeholder="e.g. 65-year-old male, hypertension, palpitations", 
+) 
+ 
+uploaded = st.file_uploader("Upload ECG signal (.npy file)", type=["npy"]) 
+ 
+if uploaded: 
+    signal = np.load(uploaded).tolist() 
+    st.success(f"Signal loaded: {len(signal)} samples")  
+ 
+    if st.button("Analyse ECG", type="primary"):  
+        with st.spinner("Running analysis pipeline..."):  
+            result = run_pipeline(signal[:360], patient_context=context)  
+ 
+        pred = result.get("prediction", {}) 
+        col1, col2, col3 = st.columns(3) 
+        col1.metric("Classification", pred.get("classification", " —")) 
+        col2.metric("Confidence",     f'{pred.get("confidence", 0):.1%}')  
+        col3.metric("Heart Rate",     f'{pred.get("heart_rate", 0):.0f} bpm')  
+ 
+        st.divider() 
+        st.subheader("Clinical Report") 
+        st.write(result.get("final_report", "No report generated."))  
+ 
+        with st.expander("Pipeline execution log"):  
+            st.code(" -> ".join(result.get("node_log", []))) 
+ 
+        if result.get("rag_chunks"): 
+            with st.expander("Retrieved medical literature"):  
+                for chunk in result["rag_chunks"]: 
+                    st.caption(chunk["source"]) 
+
+                    st.write(chunk["content"]) 
+                    st.divider() 
+ 
+# Run the frontend 
+streamlit run frontend/app.py 
+ 
+Step 5.3 — Dockerfile for FastAPI 
+# Dockerfile 
+FROM python:3.11-slim 
+ 
+WORKDIR /app 
+ 
+# Install system deps required for scipy 
+RUN apt-get update && apt-get install -y \ 
+    gcc g++ libgomp1 && \ 
+    rm -rf /var/lib/apt/lists/* 
+ 
+COPY requirements_api.txt . 
+RUN pip install --no-cache-dir -r requirements_api.txt 
+ 
+# Note: torch in container uses CPU (no Metal in Docker)  
+# This is fine for inference — the trained model loads on CPU 
+ 
+COPY api/        ./api/ 
+COPY model.py    . 
+COPY models/     ./models/ 
+ 
+EXPOSE 8000 
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"] 
+ 
+Step 5.4 — Docker Compose 
+# docker-compose.yml 
+version: "3.9" 
+ 
+services: 
+  api: 
+    build: . 
+    ports: 
+      - "8000:8000" 
+    extra_hosts: 
+      - "host.docker.internal:host-gateway" 
+    environment: 
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434  
+      - PYTORCH_ENABLE_MPS_FALLBACK=1 
+    volumes: 
+      - ./models:/app/models 
+    restart: unless-stopped 
+    healthcheck: 
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"] 
+      interval: 30s 
+      timeout: 10s 
+      retries: 3 
+ 
+  mlflow: 
+    image: ghcr.io/mlflow/mlflow:v2.13.2 
+    ports: 
+
+      - "5000:5000" 
+    volumes: 
+      - ./mlruns:/mlflow/mlruns 
+    command: > 
+      mlflow server 
+      --backend-store-uri /mlflow/mlruns 
+      --host 0.0.0.0 
+      --port 5000 
+    restart: unless-stopped 
+ 
+# Ollama runs on the HOST — not in Docker. 
+# It needs Metal GPU access which is not available inside containers.  
+# Start it separately: ollama serve 
+ 
+Integration test gate 
+Fresh terminal: docker compose up -d Wait 30 seconds, then:   curl http://localhost:8000/health  → 
+{"status":"ok"}   Open http://localhost:5000         → MLflow UI   Run: streamlit run frontend/app.py  → 
+browser opens Upload a test .npy file, click Analyse, see report appear. Open MLflow, find the run, click it 
+— you should see classification, confidence, rag_query, and the synthesis_prompt.txt artifact. Screenshot 
+the MLflow run page and the Streamlit output. These are your portfolio screenshots. 
+ 
+Watch out 
+Do NOT try to run Ollama inside Docker on macOS. The container cannot access Metal, model inference 
+will fall back to CPU and take 3–5 minutes per response. Run Ollama natively on the host and connect via 
+host.docker.internal:11434. 
+ 
+Portfolio signal 
+Your portfolio page for this project needs: (1) Architecture diagram showing the 5 components, (2) 
+Streamlit screenshot with a report visible, (3) MLflow screenshot showing run traces, (4) Link to the 90-
+second terminal demo video from M4, (5) A 500-word README explaining your 3 key engineering 
+decisions: class imbalance handling, LLM reliability testing, and loose coupling via HTTP. 
+ 
+ 
+Complete timeline summary 
+ 
+# Milestone Weeks Difficulty Key deliverable 
+M1 CNN + FastAPI Weeks 1–2 Easy localhost:8000/api/predict 
+working 
+M2 RAG Knowledge Base Week 2–3 Medium retrieve() returns clinical 
+text 
+M3 LLM Stress Test Week 3–4 Critical Reliability score 
+documented 
+M4 LangGraph Brain Weeks 4–7 Hard Demo video of full 
+pipeline run 
+M5 Docker + MLflow + UI Weeks 7–9 Medium docker compose up + 
+Streamlit live 
+Total 15–20 hrs/week 8–10 weeks 
+
+ 
+ 
+ 
+Build with discipline. Gate every milestone. Ship a demo that speaks for itself. 
+ 

@@ -1,0 +1,19 @@
+**Clinical Impression**
+The ECG interpretation suggests a possible diagnosis of Atrial Pacing or Bypass (APB) with high confidence (82.3%). However, it is essential to note that this classification is based on limited information and may require further investigation for confirmation.
+
+**Physiology**
+The heart rate is significantly elevated at 218 bpm, which is above the normal range. The HRV metrics indicate a relatively low mean RR interval (275.69 ms) and high pNN50 percentage (66.67%), suggesting increased sympathetic activity.
+
+**Evidence-Based Insight**
+While APB can be associated with an elevated heart rate [guideline.pdf], it is crucial to consider other potential causes of tachycardia, such as cardiac arrhythmias or underlying medical conditions. Further evaluation and clinical correlation are necessary for a definitive diagnosis.
+
+**HRV Interpretation**
+The HRV metrics suggest increased sympathetic activity, which may be related to the elevated heart rate. However, the quality flag is 'ok', indicating that the data is reliable.
+
+**Next Clinical Steps**
+Given the high heart rate and potential urgent risk of sustained tachycardia, it is recommended to:
+
+* Repeat ECG for confirmation
+* Conduct a thorough clinical evaluation to rule out underlying medical conditions
+* Consider urgent escalation if symptoms persist or worsen (e.g., syncope, chest pain)
+* Monitor patient closely for any signs of cardiac instability

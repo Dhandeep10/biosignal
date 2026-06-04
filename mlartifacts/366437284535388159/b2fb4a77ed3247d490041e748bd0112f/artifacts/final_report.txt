@@ -1,0 +1,22 @@
+**Clinical Impression**
+The ECG interpretation is uncertain due to low confidence (71.1%). The primary classification is Normal, but this should be interpreted with caution.
+
+**Physiology**
+Heart rate is within a relatively normal range at 96 bpm. However, there are no other physiological metrics provided for further context.
+
+**Evidence-Based Insight**
+[guideline.pdf] recommends that a heart rate of 96 bpm is generally considered normal in adults. However, the low confidence level and lack of additional clinical information make it difficult to draw firm conclusions.
+
+**HRV Interpretation**
+The HRV metrics are as follows:
+- Mean RR interval: 622.69 ms
+- SDNN: 5.65 ms
+- RMSSD: 6.33 ms
+- PNN50: 0.0%
+These values do not indicate any significant abnormalities.
+
+**Next Clinical Steps**
+Given the uncertainty and low confidence level, it is recommended to:
+1. Repeat the ECG for further analysis.
+2. Correlate with clinical findings to ensure accurate interpretation.
+3. If the patient presents with symptoms such as syncope, chest pain, or sustained tachycardia, consider urgent escalation advice (e.g., immediate medical attention).

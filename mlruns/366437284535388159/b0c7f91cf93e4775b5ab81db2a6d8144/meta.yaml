@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/b0c7f91cf93e4775b5ab81db2a6d8144/artifacts
+end_time: 1775247235775
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: b0c7f91cf93e4775b5ab81db2a6d8144
+run_name: incongruous-dove-23
+run_uuid: b0c7f91cf93e4775b5ab81db2a6d8144
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775247216706
+status: 3
+tags: []
+user_id: dhandeepsingh

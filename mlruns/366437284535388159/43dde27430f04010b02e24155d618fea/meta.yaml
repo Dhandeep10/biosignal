@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/43dde27430f04010b02e24155d618fea/artifacts
+end_time: 1775669148990
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 43dde27430f04010b02e24155d618fea
+run_name: bright-stag-244
+run_uuid: 43dde27430f04010b02e24155d618fea
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775669134154
+status: 3
+tags: []
+user_id: dhandeepsingh

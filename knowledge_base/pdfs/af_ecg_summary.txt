@@ -1,0 +1,9 @@
+Atrial fibrillation ECG characteristics:
+
+- Irregularly irregular RR intervals
+- Absence of distinct P waves
+- Presence of fibrillatory (f) waves
+- Variable ventricular response
+- No consistent PR interval
+
+These are the hallmark ECG features used to diagnose atrial fibrillation.

@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/f7fa4b6589fc4aaea321ce546b1a0fad/artifacts
+end_time: 1775140637996
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: f7fa4b6589fc4aaea321ce546b1a0fad
+run_name: polite-quail-287
+run_uuid: f7fa4b6589fc4aaea321ce546b1a0fad
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775140614242
+status: 3
+tags: []
+user_id: dhandeepsingh

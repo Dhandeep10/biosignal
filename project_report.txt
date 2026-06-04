@@ -1,0 +1,190 @@
+BioSignal Copilot - Detailed Project Analysis (brutally honest)
+
+Scope covered
+- Full codebase review (API, model, preprocessing, training, RAG, LangGraph, UI, tests)
+- Executed: evaluate_ensemble.py, direct model evaluation on processed2/processed, API smoke test (test_api.py)
+- Attempted: RAG retrieval sample, LangGraph graph routing check, pytest (global)
+
+Roadmap alignment (BioSignal_Copilot_Detailed_Roadmap.pdf)
+M1 CNN + FastAPI (Weeks 1-2): Implemented. FastAPI endpoint exists; CNN model loads and predicts.
+M2 RAG Knowledge Base (Week 2-3): Implemented, but CURRENTLY BROKEN in this environment due to FAISS index load error.
+M3 LLM Stress Test (Week 3-4): Script exists in archive/experimental_scripts/test_llm_tools.py but not run.
+M4 LangGraph Brain (Weeks 4-7): Implemented, but graph import fails if MLflow server is down.
+M5 Docker + MLflow + UI (Weeks 7-9): Implemented, but docker-compose points to missing models4; MLflow required at import time.
+
+Architecture & integration (collective view)
+- API boundary is correctly enforced (LangGraph calls FastAPI via HTTP).
+- Pydantic request/response models exist and enforce contracts.
+- Signal-to-model flow: API normalizes -> R-peak detection -> 360-sample window -> model -> confidence thresholding.
+- LangGraph flow: signal_node -> (normal -> synthesis) OR (abnormal -> rag -> synthesis) OR error_node.
+- RAG retrieval relies on FAISS index created by rag/ingest.py and served by rag/retriever.py.
+- UI runs agent pipeline, not direct model inference.
+
+Critical integration issues (must fix)
+1) RAG index load failure
+   - Error: KeyError '__fields_set__' while FAISS.load_local (pydantic v1 serialization mismatch).
+   - Result: RAG retrieval fails at runtime. Any abnormal flow will have empty rag_chunks.
+   - Fix: Rebuild FAISS index using current langchain/pydantic versions (rerun rag/ingest.py).
+
+2) MLflow hard dependency at import time
+   - agent/graph.py runs mlflow.set_experiment at import. If MLflow server is down, graph import fails.
+   - Result: LangGraph pipeline and UI will crash unless MLflow server is running.
+   - Fix: Defer MLflow initialization or allow local file backend fallback.
+
+3) Docker deployment is miswired
+   - docker-compose.yml sets BIOSIGNAL_MODEL_PATH=/app/models4/ecg_cnn_best.pth.
+   - models4 directory does not exist in this project.
+   - Dockerfile copies models4 only, not models6.
+   - Result: Docker API will fail to load model.
+   - Fix: update Dockerfile + compose to models6/ecg_5class.pth (or include models4).
+
+4) Display mapping hides Fusion
+   - api/model_loader.py maps Fusion -> Inconclusive for display_class.
+   - api/main.py uses display_class for classification.
+   - Result: API can never return "Fusion" as classification even when raw_class=Fusion.
+   - If you actually want Fusion surfaced, update DISPLAY_CLASSES mapping.
+
+5) Input length mismatch (major performance impact)
+   - Training data: 500-sample windows (preprocess2 / processed2).
+   - API inference: 360-sample window (center-180 to center+180).
+   - Model supports variable length, but performance degrades on 360 samples.
+   - Observed metrics (see below): macro F1 dropped from ~0.713 to ~0.581.
+
+Data & preprocessing (individual files)
+- download_data.py: MIT-BIH record fetcher.
+- preprocess.py: 360-sample window, outputs data/processed (older pipeline).
+- preprocess2.py: 500-sample window, outputs data/processed2 (current MIT-BIH pipeline).
+- preprocess_extended.py: merges MIT-BIH + SVDB + INCART into data/processed_extended.
+
+Dataset statistics (actual files on disk)
+processed2 (MIT-BIH, 500 samples):
+  beats=107,810, patients=48, class counts:
+  Normal 90,314 | APB 2,545 | PVC 7,127 | Fusion 802 | Paced 7,022
+
+processed_extended (MIT-BIH + SVDB + INCART, 500 samples):
+  beats=309,388, patients=133, class counts:
+  Normal 268,641 | APB 14,758 | PVC 18,123 | Fusion 844 | Paced 7,022
+
+processed (MIT-BIH, 360 samples):
+  beats=107,837, patients=48, class counts:
+  Normal 90,337 | APB 2,546 | PVC 7,129 | Fusion 802 | Paced 7,023
+
+Model architecture (model.py)
+- Residual CNN, adaptive pooling, small parameter count (<500k).
+- Handles variable input length but trained mostly on 500-sample windows.
+
+Training scripts (individual notes)
+- train_5class.py: primary 5-class model, synthetic Fusion + oversampling + weighted sampling.
+- train5.py: ensemble-ish k-fold training, outputs models5 fold files (only 2 folds exist).
+- train_extended.py: fast single-model on extended dataset.
+- train_clinical.py: clinically weighted focal loss, abnormal detection metrics, outputs ecg_cnn_clinical.pth.
+- tune_threshold.py: tunes abnormal screening threshold on clinical model.
+
+Main model performance (measured)
+1) models6/ecg_5class.pth on processed2 (500-sample, same MIT-BIH source)
+   Accuracy: 0.9251
+   Macro F1: 0.7129
+   Weighted F1: 0.9380
+   Per-class (precision / recall / F1):
+     Normal: 0.994 / 0.927 / 0.959
+     APB:    0.447 / 0.833 / 0.582
+     PVC:    0.748 / 0.930 / 0.829
+     Fusion: 0.130 / 0.501 / 0.207
+     Paced:  0.997 / 0.978 / 0.987
+   Confusion highlights:
+     - Fusion is heavily over-predicted (precision 0.13); lots of false positives.
+     - APB recall is high but precision is weak (false positives).
+
+2) models6/ecg_5class.pth on processed (360-sample windows)
+   Accuracy: 0.8271
+   Macro F1: 0.5813
+   Weighted F1: 0.8597
+   Large drop vs 500-sample evaluation -> the 360-sample API window is hurting.
+
+3) final_5class_metrics.json (stored from training run on extended data)
+   Accuracy: 0.9295
+   Macro F1: 0.6789
+   Weighted F1: 0.9407
+   Fusion: precision 0.004, recall 0.174 (very weak in extended validation).
+
+Ensemble evaluation (models5, evaluate_ensemble.py on processed2)
+   Accuracy: 0.8851
+   Macro F1: 0.502
+   APB recall: 0.000
+   Fusion recall: 0.000
+   PVC recall: 0.994
+   Verdict: current ensemble is unacceptable for APB/Fusion. Likely due to missing folds and poor model quality.
+
+Clinical screening threshold (tune_threshold.py output file)
+- models6/screening_config.json:
+  screening_threshold: 0.3149
+  expected_sensitivity: 0.9502
+  expected_specificity: 0.6426
+  expected_npv: 0.9918
+  This is for abnormal-vs-normal screening only (not class-level accuracy).
+
+API behavior & testing
+- FastAPI endpoints: /health, /api/predict, /api/tools/hrv
+- Guardrails: NaN/infinite check, flatline check, zero-crossings cap, R-peak requirement.
+- test_api.py ran successfully with live API:
+  /health OK, /api/predict OK, /api/tools/hrv OK.
+- API confidence threshold default 0.70 (BIOSIGNAL_CONFIDENCE_THRESHOLD).
+- Raw class preserved; displayed class may be Inconclusive if confidence low or mapping suppresses Fusion.
+
+LangGraph pipeline (graph modes)
+- Modes (routing):
+  1) normal -> synthesis (skip RAG)
+  2) abnormal -> rag -> synthesis
+  3) error -> error_node
+- This is correct per roadmap Rule 1 (API-first boundary).
+- However: graph import currently fails without MLflow server.
+
+RAG modes (current)
+- retrieve(): MMR search + keyword-weighted rerank, with class-conditioned query expansion.
+- retrieve_with_scores(): plain similarity search with scores.
+- There is no runtime toggle between "modes" in the agent; only retrieve() is used.
+- Current status: retrieval fails due to FAISS index serialization mismatch.
+
+LLM (Ollama)
+- LLM used: llama3.1:8b via Ollama (agent/nodes.py).
+- Prompt enforces safety headers and citations.
+- Stress-test script exists (archive/experimental_scripts/test_llm_tools.py), but not run here.
+
+Testing status (honest)
+- pytest -q FAILED due to:
+  - archive/experimental_scripts tests requiring a live API.
+  - missing langchain in system Python.
+  - name collision between root test_api.py and tests/test_api.py.
+  - MLflow not running (graph import fails).
+- Only direct API smoke test (test_api.py) was run and passed.
+
+Overall assessment (brutally honest)
+Strengths:
+- End-to-end architecture matches the roadmap (API-first, LangGraph, RAG, UI).
+- Model is strong on Normal/PVC/Paced in same-domain data.
+- Safety guardrails in API are sane and defensive.
+
+Weaknesses / risks:
+- Fusion is unreliable (precision extremely low, recall inconsistent across datasets).
+- APB precision is weak (many false positives).
+- API inference window size (360) conflicts with training window (500).
+- RAG is broken in current environment (FAISS load error).
+- MLflow dependency prevents graph from running unless server is up.
+- Docker setup points to missing models4 and will fail as-is.
+- Ensemble path is incomplete (only 2 folds) and performs poorly.
+
+What this means for "how the model is doing"
+- If you test on same-domain MIT-BIH (500-sample windows), it looks decent overall.
+- If you run it through the real API path (360-sample window), performance drops notably.
+- Fusion is still not clinically reliable. You will over-flag Fusion and confuse other classes.
+- APB is detected often but with many false alarms.
+- PVC and Paced are the strongest classes.
+
+Immediate priority fixes (if you want this to be solid)
+1) Rebuild FAISS index with current dependencies to restore RAG.
+2) Align API window size with training (either change API to 500 or retrain on 360).
+3) Update Dockerfile/compose to use models6/ecg_5class.pth.
+4) Make MLflow optional or local-file fallback to avoid graph import failures.
+5) Decide whether Fusion should be surfaced or always marked Inconclusive.
+
+End of report.

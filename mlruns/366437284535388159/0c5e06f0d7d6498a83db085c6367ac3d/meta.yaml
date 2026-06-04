@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/0c5e06f0d7d6498a83db085c6367ac3d/artifacts
+end_time: 1775247424838
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 0c5e06f0d7d6498a83db085c6367ac3d
+run_name: judicious-seal-808
+run_uuid: 0c5e06f0d7d6498a83db085c6367ac3d
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775247407452
+status: 3
+tags: []
+user_id: dhandeepsingh

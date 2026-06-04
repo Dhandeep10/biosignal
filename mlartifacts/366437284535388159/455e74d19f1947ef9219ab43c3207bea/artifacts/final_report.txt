@@ -1,0 +1,20 @@
+**Clinical Impression**
+The ECG interpretation is uncertain due to low confidence (82.7%). While the heart rate is within a normal range, further evaluation is recommended for accurate diagnosis.
+
+**Physiology**
+Heart Rate: 77 bpm
+HRV Metrics:
+- Mean RR interval: 775.56 ms
+- SDNN: 493.99 ms
+- RMSSD: 769.82 ms
+- PNN50: 100.0%
+Quality Flag: 'ok'
+
+**Evidence-Based Insight**
+A normal ECG is characterized by a heart rate between 60-100 bpm [guideline.pdf]. However, the low confidence level in this interpretation warrants further investigation.
+
+**HRV Interpretation**
+The HRV metrics indicate increased variability, which may be associated with various physiological states. However, without additional context or comparison to baseline values, it is difficult to draw conclusions about the patient's autonomic nervous system function.
+
+**Next Clinical Steps**
+Repeat ECG and clinical correlation are recommended due to low confidence in this interpretation. If symptoms such as syncope, chest pain, sustained tachycardia, or severe bradycardia are present, urgent escalation is advised.

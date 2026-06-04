@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/f856f535838042aebe8238b4262cf196/artifacts
+end_time: 1775363532060
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: f856f535838042aebe8238b4262cf196
+run_name: fun-dog-515
+run_uuid: f856f535838042aebe8238b4262cf196
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775363531958
+status: 3
+tags: []
+user_id: dhandeepsingh

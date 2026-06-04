@@ -1,0 +1,18 @@
+**Clinical Impression**
+The ECG interpretation is Inconclusive with a confidence level of 73.1%. The primary classification remains inconclusive, indicating that further analysis or clinical correlation is necessary to determine the underlying cardiac condition.
+
+**Physiology**
+The patient's heart rate is elevated at 120 bpm, which may be indicative of tachycardia. However, without further information, it is uncertain whether this is a normal response to stress or an abnormal rhythm.
+
+**Evidence-Based Insight**
+Tachycardia can be caused by various factors, including anxiety, exercise, or underlying cardiac conditions [tachycardia_guideline.pdf]. The HRV metrics provided do not provide clear evidence of autonomic nervous system dysfunction. However, the high pNN50 value (83.33%) may suggest increased sympathetic activity.
+
+**HRV Interpretation**
+The mean RR interval is 498.02 ms, and the SDNN is 164.55 ms. These values are within normal limits for a resting ECG. The RMSSD is elevated at 279.14 ms, which may indicate increased parasympathetic activity.
+
+**Next Clinical Steps**
+Given the Inconclusive classification and potential for urgent risk (elevated heart rate), it is recommended to:
+
+* Repeat the ECG in a few minutes to assess for resolution of tachycardia
+* Correlate with clinical history, physical examination, and other diagnostic tests to determine the underlying cause of the elevated heart rate
+* If symptoms persist or worsen (e.g., syncope, chest pain), consider urgent escalation to cardiology or emergency services.

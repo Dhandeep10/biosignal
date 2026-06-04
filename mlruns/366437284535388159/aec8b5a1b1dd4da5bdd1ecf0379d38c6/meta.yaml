@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/aec8b5a1b1dd4da5bdd1ecf0379d38c6/artifacts
+end_time: 1775365952548
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: aec8b5a1b1dd4da5bdd1ecf0379d38c6
+run_name: amusing-donkey-861
+run_uuid: aec8b5a1b1dd4da5bdd1ecf0379d38c6
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775365926845
+status: 3
+tags: []
+user_id: dhandeepsingh

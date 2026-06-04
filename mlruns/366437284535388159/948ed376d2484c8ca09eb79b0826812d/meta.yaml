@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/948ed376d2484c8ca09eb79b0826812d/artifacts
+end_time: 1775195693289
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 948ed376d2484c8ca09eb79b0826812d
+run_name: funny-carp-678
+run_uuid: 948ed376d2484c8ca09eb79b0826812d
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775195683869
+status: 3
+tags: []
+user_id: dhandeepsingh

@@ -1,0 +1,19 @@
+**Clinical Impression**
+The ECG interpretation is inconclusive with a confidence level of 60.8%. The primary classification remains Inconclusive due to insufficient diagnostic information.
+
+**Physiology**
+The patient's heart rate is within the normal range at 86 bpm. However, the HRV metrics indicate increased variability, which may be indicative of stress or anxiety [hrv_analysis.pdf].
+
+**Evidence-Based Insight**
+While there are no specific guidelines for this case, it is essential to consider the potential implications of increased HRV on cardiac function [guideline.pdf]. Further investigation and clinical correlation are necessary to determine the underlying cause.
+
+**HRV Interpretation**
+The mean RR interval (693.33 ms) and standard deviation of normal-to-normal intervals (SDNN: 206.71 ms) suggest increased variability. The root mean square of successive differences (RMSSD: 298.62 ms) is also elevated, indicating potential autonomic nervous system dysfunction.
+
+**Next Clinical Steps**
+Given the inconclusive ECG interpretation and potential urgent risk due to increased HRV, we recommend:
+- Repeat ECG to gather more diagnostic information.
+- Clinical correlation with patient history and physical examination to determine underlying causes.
+- Monitor for signs of syncope, chest pain, or other symptoms indicative of cardiac instability. If any such symptoms occur, please escalate the case urgently.
+
+Please note that this report is based on the provided data and literature, and further investigation may be necessary to establish a definitive diagnosis.

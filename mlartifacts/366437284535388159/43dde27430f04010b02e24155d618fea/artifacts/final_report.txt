@@ -1,0 +1,17 @@
+**Clinical Impression**
+The ECG interpretation is uncertain due to low confidence (77.9%). The primary classification is Normal, but caution is advised given the limited confidence level.
+
+**Physiology**
+The heart rate is 63 bpm, which is within a normal range for adults. However, the HRV metrics indicate some abnormalities: mean RR interval is 953.7 ms, SDNN is 547.09 ms, RMSSD is 687.57 ms, and PNN50 is 100%. These values may suggest autonomic dysfunction or other underlying conditions.
+
+**Evidence-Based Insight**
+While the primary classification is Normal, it's essential to consider the limitations of this interpretation [guideline.pdf]. The HRV metrics are abnormal, which may indicate a need for further investigation. However, without more information, it's challenging to provide a definitive diagnosis.
+
+**HRV Interpretation**
+The high PNN50 value (100%) suggests increased heart rate variability, which can be associated with various conditions, including autonomic dysfunction [hrv_study.txt]. The low RR count quality flag indicates potential issues with the ECG recording. Further investigation is recommended to clarify these findings.
+
+**Next Clinical Steps**
+Given the uncertainty and potential for underlying conditions, we recommend:
+- Repeat ECG to confirm findings
+- Clinical correlation to assess patient symptoms and medical history
+- Consider further testing (e.g., Holter monitoring) if HRV abnormalities persist

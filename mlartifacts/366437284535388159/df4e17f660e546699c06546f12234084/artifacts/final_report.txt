@@ -1,0 +1,18 @@
+**Clinical Impression**
+The ECG interpretation suggests a possible diagnosis of Atrioventricular Block (APB) with a confidence level of 87.6%. However, due to the uncertainty associated with this classification, it is recommended that the results be correlated with clinical findings and potentially repeated for further evaluation.
+
+**Physiology**
+The heart rate is elevated at 106 bpm, which may indicate an underlying cardiac condition. The HRV metrics show a low mean RR interval (563.89 ms) and a high PNN50 percentage (100%), suggesting autonomic nervous system dysfunction or potential arrhythmia.
+
+**Evidence-Based Insight**
+While the literature search did not yield any relevant results, it is essential to consider the guidelines for APB diagnosis [apb_guidelines.pdf]. According to these guidelines, an elevated heart rate and abnormal HRV metrics can be indicative of APB. However, further investigation is necessary to confirm this diagnosis.
+
+**HRV Interpretation**
+The low mean RR interval and high PNN50 percentage suggest autonomic nervous system dysfunction or potential arrhythmia. These findings are consistent with the possibility of APB but require further evaluation for confirmation.
+
+**Next Clinical Steps**
+Due to the uncertainty associated with this classification, it is recommended that:
+
+* The patient's clinical history be reviewed for any symptoms such as syncope, chest pain, or palpitations.
+* A repeat ECG be performed to confirm the findings and assess for potential urgent risks (sustained tachycardia, severe bradycardia).
+* Clinical correlation with the ECG results is essential for accurate diagnosis and management.

@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/fa129de47ed244c4936bd98b1c13f4c3/artifacts
+end_time: 1775244852505
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: fa129de47ed244c4936bd98b1c13f4c3
+run_name: clumsy-skink-158
+run_uuid: fa129de47ed244c4936bd98b1c13f4c3
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775244852406
+status: 3
+tags: []
+user_id: dhandeepsingh

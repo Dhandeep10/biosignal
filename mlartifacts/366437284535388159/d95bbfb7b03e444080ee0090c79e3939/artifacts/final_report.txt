@@ -1,0 +1,18 @@
+**Clinical Impression**
+The ECG interpretation is uncertain due to low confidence (75.9%). The primary classification is Normal, but this should be interpreted with caution.
+
+**Physiology**
+The heart rate is elevated at 129 bpm, which may indicate tachycardia. However, the HRV metrics are within normal limits, suggesting some degree of autonomic nervous system activity.
+
+**Evidence-Based Insight**
+While an elevated heart rate can be a concern [tachycardia_guideline.pdf], it is essential to consider the patient's clinical context and symptoms before making any conclusions. In this case, there is no literature retrieved to provide further guidance.
+
+**HRV Interpretation**
+The HRV metrics are within normal limits, with a mean RR interval of 463.89 ms and SDNN of 153.78 ms. However, the PNN50% value is elevated at 50%, which may indicate increased sympathetic nervous system activity [hrv_analysis.pdf].
+
+**Next Clinical Steps**
+Given the uncertain classification and potential for tachycardia, it is recommended to:
+
+* Repeat ECG in a short period (e.g., 15-30 minutes) to assess for any changes in heart rate or rhythm.
+* Correlate with clinical symptoms and patient context to determine if further evaluation is necessary.
+* If the patient experiences syncope, chest pain, or sustained tachycardia, please escalate urgently.

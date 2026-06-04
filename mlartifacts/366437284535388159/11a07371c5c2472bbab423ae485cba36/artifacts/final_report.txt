@@ -1,0 +1,19 @@
+**Clinical Impression**
+The ECG interpretation is uncertain due to a low confidence level of 85.2%. The primary classification is Normal, but this should be interpreted with caution.
+
+**Physiology**
+The heart rate is elevated at 123 bpm, which may indicate tachycardia. However, the HRV metrics do not provide clear evidence of autonomic nervous system dysfunction or stress response.
+
+**Evidence-Based Insight**
+According to the American Heart Association guidelines [guideline.pdf], an isolated elevated heart rate does not necessarily indicate a cardiac condition. However, it is essential to consider other symptoms and clinical context when interpreting ECG results.
+
+**HRV Interpretation**
+The HRV metrics show increased variability in heart rate (sdnn_ms: 283.44 ms), which may be indicative of stress or autonomic nervous system activity. However, the quality flag is 'ok', suggesting that the data is reliable.
+
+**Next Clinical Steps**
+Given the uncertainty and potential for urgent risk, we recommend:
+- Repeat ECG to confirm findings
+- Clinical correlation with patient symptoms and history
+- Consider further investigation if symptoms persist or worsen
+
+If the patient experiences syncope, chest pain, sustained tachycardia, or severe bradycardia, please escalate care immediately.

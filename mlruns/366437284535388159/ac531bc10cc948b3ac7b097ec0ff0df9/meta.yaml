@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/ac531bc10cc948b3ac7b097ec0ff0df9/artifacts
+end_time: 1775364288830
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: ac531bc10cc948b3ac7b097ec0ff0df9
+run_name: painted-dolphin-677
+run_uuid: ac531bc10cc948b3ac7b097ec0ff0df9
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775364288714
+status: 3
+tags: []
+user_id: dhandeepsingh

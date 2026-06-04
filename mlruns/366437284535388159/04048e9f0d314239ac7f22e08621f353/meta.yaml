@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/04048e9f0d314239ac7f22e08621f353/artifacts
+end_time: 1775667537579
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: 04048e9f0d314239ac7f22e08621f353
+run_name: capricious-newt-598
+run_uuid: 04048e9f0d314239ac7f22e08621f353
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775667523510
+status: 3
+tags: []
+user_id: dhandeepsingh

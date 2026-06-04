@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/b9c31d931a044edfb983e1b93937a113/artifacts
+end_time: 1775137332712
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: b9c31d931a044edfb983e1b93937a113
+run_name: mercurial-sloth-857
+run_uuid: b9c31d931a044edfb983e1b93937a113
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775137332665
+status: 3
+tags: []
+user_id: dhandeepsingh

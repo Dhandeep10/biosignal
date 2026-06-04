@@ -1,0 +1,4 @@
+steps:
+PYTHONPATH=. python api/main.py
+mlflow server --port 5001
+streamlit run frontend/app.py

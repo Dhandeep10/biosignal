@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/be3a084288ff4be4ba56a3c6b822eeea/artifacts
+end_time: 1775245798095
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: be3a084288ff4be4ba56a3c6b822eeea
+run_name: adorable-stork-128
+run_uuid: be3a084288ff4be4ba56a3c6b822eeea
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775245784502
+status: 3
+tags: []
+user_id: dhandeepsingh

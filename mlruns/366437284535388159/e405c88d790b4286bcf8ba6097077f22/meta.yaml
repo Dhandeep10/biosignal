@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/366437284535388159/e405c88d790b4286bcf8ba6097077f22/artifacts
+end_time: 1775194254615
+entry_point_name: ''
+experiment_id: '366437284535388159'
+lifecycle_stage: active
+run_id: e405c88d790b4286bcf8ba6097077f22
+run_name: efficient-boar-546
+run_uuid: e405c88d790b4286bcf8ba6097077f22
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1775194244866
+status: 3
+tags: []
+user_id: dhandeepsingh
